@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Immutable-Style Audit Trail</p>
+    <h1>Enterprise AI Gateway Logs</h1>
+  </div>
+  <div class="button-row">
+    <a class="secondary-button" href="{{ url_for('dashboard.export_csv') }}">Export CSV</a>
+    <a class="secondary-button" href="{{ url_for('dashboard.export_json') }}">Export JSON</a>
+  </div>
+</section>
+
+<section class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Employee</th>
+        <th>Role</th>
+        <th>Use Case</th>
+        <th>Decision</th>
+        <th>Risk</th>
+        <th>Prompt Status</th>
+        <th>RBAC</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for event in events %}
+      <tr>
+        <td>{{ event.timestamp[:19].replace('T', ' ') }}</td>
+        <td>{{ event.employee_name }}</td>
+        <td>{{ event.role }}</td>
+        <td>{{ event.use_case }}</td>
+        <td><span class="badge {{ event.decision }}">{{ event.decision }}</span></td>
+        <td>{{ event.risk_score }} / {{ event.risk_level }}</td>
+        <td>{{ event.prompt_status }}</td>
+        <td>{{ "allowed" if event.rbac_allowed else "denied" }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8">No audit events recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+

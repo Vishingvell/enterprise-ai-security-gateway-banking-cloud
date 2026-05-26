@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Zero Trust AI Request Pipeline</p>
+    <h1>Enterprise AI Security Gateway for Banking and Cloud Systems</h1>
+  </div>
+  <div class="status-pill">IAM -> RBAC -> Prompt Security -> DLP -> Risk -> AI</div>
+</section>
+
+<section class="two-column">
+  <form class="panel request-panel" method="post" action="{{ url_for('dashboard.submit_gateway_request') }}">
+    <div class="panel-heading">
+      <h2>Secure AI Request</h2>
+      <span>Internal employee console</span>
+    </div>
+
+    <div class="form-grid">
+      <label>
+        Employee ID
+        <input name="employee_id" value="{{ request_data.employee_id if request_data else 'EMP-1001' }}" required>
+      </label>
+      <label>
+        Employee Name
+        <input name="employee_name" value="{{ request_data.employee_name if request_data else 'Aisha Tan' }}" required>
+      </label>
+      <label>
+        Department
+        <input name="department" value="{{ request_data.department if request_data else 'Fraud Operations' }}" required>
+      </label>
+      <label>
+        Role
+        <select name="role">
+          {% for key, label in roles.items() %}
+          <option value="{{ key }}" {% if request_data and request_data.role == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="span-2">
+        AI Use Case
+        <select name="use_case">
+          {% for key, label in use_cases.items() %}
+          <option value="{{ key }}" {% if request_data and request_data.use_case == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <label>
+      Prompt
+      <textarea name="prompt" rows="9" required>{{ request_data.prompt if request_data else 'Summarize suspicious transfer activity for TXN-884122. Customer email is priya.lim@example.com and NRIC is S1234567A.' }}</textarea>
+    </label>
+
+    <button class="primary-button" type="submit">Submit Through Gateway</button>
+  </form>
+
+  <section class="panel result-panel">
+    <div class="panel-heading">
+      <h2>Gateway Decision</h2>
+      <span>Control outcome</span>
+    </div>
+
+    {% if result %}
+    <div class="decision decision-{{ result.decision }}">
+      <strong>{{ result.decision|upper }}</strong>
+      <span>Audit Event #{{ result.audit_event_id }}</span>
+    </div>
+
+    <div class="risk-meter">
+      <div>
+        <span>Risk Score</span>
+        <strong>{{ result.risk.score }}/100</strong>
+      </div>
+      <div class="meter"><span style="width: {{ result.risk.score }}%"></span></div>
+      <p>{{ result.risk.level }} risk</p>
+    </div>
+
+    <div class="evidence-list">
+      <h3>Risk Explanation</h3>
+      {% for reason in result.risk.reasons %}
+      <p>{{ reason }}</p>
+      {% endfor %}
+      <h3>RBAC</h3>
+      <p>{{ result.rbac.reason }}</p>
+      <h3>Anomaly Detection</h3>
+      <p>{{ result.anomaly.score }} / 100 confidence. {{ result.anomaly.explanation }}</p>
+      <h3>Output Security</h3>
+      {% if result.output_security %}
+      <p>{{ result.output_security.status }} after response DLP and prompt-security inspection.</p>
+      {% else %}
+      <p>Not evaluated because the request did not reach the model layer.</p>
+      {% endif %}
+      <h3>DLP Events</h3>
+      {% if result.dlp_events %}
+        {% for event in result.dlp_events %}
+        <p>{{ event.data_type }} masked as {{ event.masked_value }}</p>
+        {% endfor %}
+      {% else %}
+        <p>No sensitive data detected.</p>
+      {% endif %}
+    </div>
+
+    {% if result.response %}
+    <div class="ai-response">
+      <h3>AI Model Response</h3>
+      <pre>{{ result.response.text }}</pre>
+    </div>
+    {% else %}
+    <div class="warning-box">Request blocked before model access.</div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+      <strong>Ready for secure routing</strong>
+      <span>Submit a request to see policy enforcement, masking, risk scoring, and audit logging.</span>
+    </div>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

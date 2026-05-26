@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Enterprise AI Security Gateway</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">AI</span>
+        <div>
+          <strong>Security Gateway</strong>
+          <span>Banking AI Control Plane</span>
+        </div>
+      </div>
+      <nav>
+        <a href="{{ url_for('dashboard.index') }}">Gateway Console</a>
+        <a href="{{ url_for('dashboard.dashboard') }}">Security Dashboard</a>
+        <a href="{{ url_for('dashboard.audit') }}">Audit Logs</a>
+      </nav>
+    </aside>
+
+    <main class="shell">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>
+

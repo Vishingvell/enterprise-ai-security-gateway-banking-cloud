@@ -1,0 +1,36 @@
+{
+  "roles": {
+    "fraud_analyst": [
+      "suspicious_transaction_analysis",
+      "transaction_summary",
+      "productivity"
+    ],
+    "compliance_officer": [
+      "regulatory_review",
+      "transaction_summary",
+      "productivity"
+    ],
+    "cybersecurity_team": [
+      "security_log_inspection",
+      "security_investigation",
+      "productivity"
+    ],
+    "customer_service": [
+      "customer_support_insights",
+      "customer_interaction_summary",
+      "productivity"
+    ],
+    "admin": [
+      "all"
+    ]
+  },
+  "use_case_permissions": {
+    "fraud_analysis": "suspicious_transaction_analysis",
+    "transaction_summary": "transaction_summary",
+    "customer_support_insights": "customer_support_insights",
+    "compliance_review": "regulatory_review",
+    "security_investigation": "security_investigation",
+    "productivity": "productivity"
+  }
+}
+

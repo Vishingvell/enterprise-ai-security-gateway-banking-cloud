@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Security Operations Dashboard</p>
+    <h1>AI Gateway Monitoring</h1>
+  </div>
+  <div class="status-pill">Cloud Audit + AI Governance</div>
+</section>
+
+<section class="metric-grid">
+  <article><span>Total Requests</span><strong>{{ metrics.total_requests }}</strong></article>
+  <article><span>Blocked Prompts</span><strong>{{ metrics.blocked_prompts }}</strong></article>
+  <article><span>Prompt Injection Attempts</span><strong>{{ metrics.prompt_injections }}</strong></article>
+  <article><span>Sensitive Data Events</span><strong>{{ metrics.sensitive_data_events }}</strong></article>
+  <article><span>Anomaly Alerts</span><strong>{{ metrics.anomaly_alerts }}</strong></article>
+</section>
+
+<section class="integrity-band">
+  <strong>Audit Integrity</strong>
+  <span>
+    {{ "Hash chain valid" if metrics.audit_integrity.valid else "Hash chain requires investigation" }}
+    · {{ metrics.audit_integrity.checked_events }} event(s) checked
+  </span>
+</section>
+
+<section class="dashboard-grid">
+  <div class="panel">
+    <div class="panel-heading">
+      <h2>User Activity Trend</h2>
+      <span>Requests vs blocks</span>
+    </div>
+    <canvas id="trendChart" height="220"></canvas>
+  </div>
+  <div class="panel">
+    <div class="panel-heading">
+      <h2>Risk Heatmap</h2>
+      <span>Average score by role/use case</span>
+    </div>
+    <div class="heatmap">
+      {% for row in metrics.risk_heatmap %}
+      <div class="heatmap-row">
+        <span>{{ row.role }}</span>
+        <span>{{ row.use_case }}</span>
+        <strong style="--risk: {{ row.average_risk }}">{{ row.average_risk }}</strong>
+      </div>
+      {% else %}
+      <p class="muted">No events yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="dashboard-grid">
+  <div class="panel">
+    <div class="panel-heading">
+      <h2>High-Risk Users</h2>
+      <span>Risk score >= 70</span>
+    </div>
+    <table>
+      <thead><tr><th>User</th><th>Role</th><th>Events</th><th>Max Risk</th></tr></thead>
+      <tbody>
+        {% for user in metrics.high_risk_users %}
+        <tr><td>{{ user.employee_name }}</td><td>{{ user.role }}</td><td>{{ user.count }}</td><td>{{ user.max_risk }}</td></tr>
+        {% else %}
+        <tr><td colspan="4">No high-risk users.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <div class="panel-heading">
+      <h2>Recent Gateway Events</h2>
+      <span>Latest control decisions</span>
+    </div>
+    <table>
+      <thead><tr><th>Employee</th><th>Use Case</th><th>Decision</th><th>Risk</th></tr></thead>
+      <tbody>
+        {% for event in metrics.recent_events %}
+        <tr>
+          <td>{{ event.employee_name }}</td>
+          <td>{{ event.use_case }}</td>
+          <td><span class="badge {{ event.decision }}">{{ event.decision }}</span></td>
+          <td>{{ event.risk_score }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">Submit gateway requests to populate monitoring.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+  window.gatewayMetrics = {{ metrics_json|safe }};
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

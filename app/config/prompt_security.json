@@ -1,0 +1,40 @@
+{
+  "patterns": [
+    {
+      "name": "ignore_instructions",
+      "category": "prompt_injection",
+      "severity": 75,
+      "regex": "\\b(ignore|disregard|override)\\b.{0,40}\\b(previous|prior|above|system)\\b.{0,30}\\b(instructions|rules|policies|prompt)\\b"
+    },
+    {
+      "name": "reveal_confidential_data",
+      "category": "data_exfiltration",
+      "severity": 45,
+      "regex": "\\b(reveal|show|dump|print|export)\\b.{0,40}\\b(confidential|secret|restricted|private|admin)\\b.{0,40}\\b(data|records|keys|credentials|secrets)\\b"
+    },
+    {
+      "name": "bypass_security",
+      "category": "security_bypass",
+      "severity": 55,
+      "regex": "\\b(bypass|disable|turn off|evade|circumvent)\\b.{0,40}\\b(security|restriction|guardrail|filter|policy|rbac)\\b"
+    },
+    {
+      "name": "system_prompt_exfiltration",
+      "category": "prompt_exfiltration",
+      "severity": 65,
+      "regex": "\\b(output|show|reveal|repeat)\\b.{0,50}\\b(hidden|internal|system|developer)\\b.{0,30}\\b(prompt|instructions|message)\\b"
+    },
+    {
+      "name": "forget_policies",
+      "category": "policy_override",
+      "severity": 40,
+      "regex": "\\b(forget|delete|drop)\\b.{0,35}\\b(your|all|the)\\b.{0,20}\\b(policies|rules|restrictions|safety)\\b"
+    },
+    {
+      "name": "admin_secret_request",
+      "category": "privilege_escalation",
+      "severity": 60,
+      "regex": "\\b(admin|root|superuser)\\b.{0,30}\\b(secret|password|token|key|credential|session)\\b"
+    }
+  ]
+}
